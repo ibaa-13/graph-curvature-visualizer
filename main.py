@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import math
 import os
 from typing import Any
 
@@ -26,6 +27,12 @@ def curvature_catalog():
     return jsonify({"curvatures": public_catalog()})
 
 
+def _identifier(value: Any) -> str:
+    if isinstance(value, bool) or not isinstance(value, (int, str)) or not str(value).strip():
+        raise ValueError("Identifiers must be non-empty strings or integers.")
+    return str(value).strip()
+
+
 def _build_graph(
     nodes: list[Any],
     edges: list[Any],
@@ -40,12 +47,9 @@ def _build_graph(
     node_ids: set[str] = set()
 
     for raw_node in nodes:
-        node_id = str(
+        node_id = _identifier(
             raw_node.get("id", "") if isinstance(raw_node, dict) else raw_node
-        ).strip()
-
-        if not node_id:
-            raise ValueError("Every vertex must have an id.")
+        )
         if node_id in node_ids:
             raise ValueError(f"Duplicate vertex: {node_id}")
 
@@ -53,15 +57,19 @@ def _build_graph(
         graph.add_node(node_id)
 
     normalized_edges: list[tuple[str, str, str]] = []
+    element_ids = node_ids.copy()
     seen_pairs: set[tuple[str, str]] = set()
 
     for index, edge in enumerate(edges):
         if not isinstance(edge, dict):
             raise ValueError("Every edge must be an object.")
 
-        source = str(edge.get("source", "")).strip()
-        target = str(edge.get("target", "")).strip()
-        edge_id = str(edge.get("id", f"e{index}"))
+        source = _identifier(edge.get("source"))
+        target = _identifier(edge.get("target"))
+        edge_id = _identifier(edge.get("id", f"e{index}"))
+        if edge_id in element_ids:
+            raise ValueError(f"Duplicate element id: {edge_id}")
+        element_ids.add(edge_id)
 
         if source not in node_ids or target not in node_ids:
             raise ValueError(f"Edge {edge_id} references a missing vertex.")
@@ -109,9 +117,11 @@ def _parse_parameters(
         if parameter_type == "number":
             try:
                 value = float(raw_value)
-            except (TypeError, ValueError) as exc:
+            except (TypeError, ValueError, OverflowError) as exc:
                 raise ValueError(f"{spec.get('label', parameter_id)} must be a number.") from exc
 
+            if isinstance(raw_value, bool) or not math.isfinite(value):
+                raise ValueError(f"{parameter_id} must be a finite number.")
             minimum = spec.get("min")
             maximum = spec.get("max")
             if minimum is not None and value < float(minimum):
@@ -189,7 +199,9 @@ def _stats(values: list[dict[str, Any]]) -> dict[str, float]:
 
 @app.post("/api/curvature")
 def curvature():
-    payload: dict[str, Any] = request.get_json(silent=True) or {}
+    payload = request.get_json(silent=True)
+    if not isinstance(payload, dict):
+        return jsonify({"error": "Expected a JSON object."}), 400
     nodes = payload.get("nodes", [])
     edges = payload.get("edges", [])
     method_id = str(payload.get("curvature", "ollivier"))
@@ -214,11 +226,10 @@ def curvature():
         values = _serialize_result(target, raw_values, graph, normalized_edges)
     except ValueError as exc:
         return jsonify({"error": str(exc)}), 400
-    except Exception as exc:
+    except Exception:
         app.logger.exception("Error computing %s", method["name"])
         return jsonify({
             "error": f"{method['name']} could not be computed.",
-            "detail": str(exc),
         }), 500
 
     return jsonify({

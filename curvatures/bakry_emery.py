@@ -7,23 +7,23 @@ def compute_for_node(G, x):
     d = len(neighbors)
 
     if d == 0:
-        return float(99999)
+        return None  # No finite local bound at an isolated vertex.
 
-    segunda = set()
+    second_ring = set()
     for y in neighbors:
-        segunda.update(G.neighbors(y))
-    segunda -= {x, *neighbors}
-    segunda = list(segunda)
+        second_ring.update(G.neighbors(y))
+    second_ring -= {x, *neighbors}
+    second_ring = list(second_ring)
 
-    # Adyacencias entre vecinos de x.
+    # Adjacency within the first ring.
     H = np.array([
         [G.has_edge(y, z) for z in neighbors]
         for y in neighbors
     ], dtype=float)
 
-    # Adyacencias de los vecinos hacia la segunda capa.
+    # Adjacency between the two rings.
     R = np.array([
-        [G.has_edge(y, z) for z in segunda]
+        [G.has_edge(y, z) for z in second_ring]
         for y in neighbors
     ], dtype=float)
 
@@ -38,15 +38,17 @@ def compute_for_node(G, x):
 
     # S = A - B C^{-1} B^T.
     S = A.copy()
-    if segunda:
+    if second_ring:
         r = R.sum(axis=0)
-        S -= (R / r) @ R.T  # Divide cada columna por r[a].
+        S -= (R / r) @ R.T  # Normalize by the number of paths to each second-ring vertex.
 
     return float(2 * np.linalg.eigvalsh(S)[0])
 
 def compute(graph: nx.Graph):
     values = {}
     for node in graph.nodes():
-        values[str(node)] = compute_for_node(graph, node)
+        value = compute_for_node(graph, node)
+        if value is not None:
+            values[node] = value
     return values
 

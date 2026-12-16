@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1020" height="410" viewBox="0 0 1020 410" font-family="Arial, sans-serif" text-anchor="middle">
+  <title>Ollivier–Ricci curvature on the barbell graph</title>
+  <rect width="1020" height="410" rx="20" fill="#0c2233"/>
+  <text x="40" y="48" text-anchor="start" font-size="27" font-weight="bold" fill="#f6fcff">Ollivier–Ricci</text>
+  <text x="980" y="46" text-anchor="end" font-size="17" letter-spacing="2" fill="#f6fcff">EDGES   /   α = 0.5</text>
+  <path d="M145 110 L145 330" stroke="#56dbd2" stroke-width="8"/>
+  <g transform="translate(145 220)">
+    <rect x="-47" y="-19" width="94" height="38" rx="10" fill="#0c2233" stroke="#56dbd2"/>
+    <text y="7" fill="#56dbd2" font-size="21" font-weight="bold">+0.750</text>
+  </g>
+  <path d="M145 110 L365 220" stroke="#56dbd2" stroke-width="8"/>
+  <g transform="translate(255 165)">
+    <rect x="-47" y="-19" width="94" height="38" rx="10" fill="#0c2233" stroke="#56dbd2"/>
+    <text y="7" fill="#56dbd2" font-size="21" font-weight="bold">+0.417</text>
+  </g>
+  <path d="M145 330 L365 220" stroke="#56dbd2" stroke-width="8"/>
+  <g transform="translate(255 275)">
+    <rect x="-47" y="-19" width="94" height="38" rx="10" fill="#0c2233" stroke="#56dbd2"/>
+    <text y="7" fill="#56dbd2" font-size="21" font-weight="bold">+0.417</text>
+  </g>
+  <path d="M365 220 L655 220" stroke="#ff956f" stroke-width="8"/>
+  <g transform="translate(510 220)">
+    <rect x="-47" y="-19" width="94" height="38" rx="10" fill="#0c2233" stroke="#ff956f"/>
+    <text y="7" fill="#ff956f" font-size="21" font-weight="bold">−0.333</text>
+  </g>
+  <path d="M655 220 L875 110" stroke="#56dbd2" stroke-width="8"/>
+  <g transform="translate(765 165)">
+    <rect x="-47" y="-19" width="94" height="38" rx="10" fill="#0c2233" stroke="#56dbd2"/>
+    <text y="7" fill="#56dbd2" font-size="21" font-weight="bold">+0.417</text>
+  </g>
+  <path d="M655 220 L875 330" stroke="#56dbd2" stroke-width="8"/>
+  <g transform="translate(765 275)">
+    <rect x="-47" y="-19" width="94" height="38" rx="10" fill="#0c2233" stroke="#56dbd2"/>
+    <text y="7" fill="#56dbd2" font-size="21" font-weight="bold">+0.417</text>
+  </g>
+  <path d="M875 110 L875 330" stroke="#56dbd2" stroke-width="8"/>
+  <g transform="translate(875 220)">
+    <rect x="-47" y="-19" width="94" height="38" rx="10" fill="#0c2233" stroke="#56dbd2"/>
+    <text y="7" fill="#56dbd2" font-size="21" font-weight="bold">+0.750</text>
+  </g>
+  <g transform="translate(145 110)">
+    <circle r="22" fill="#f6fcff"/>
+    <text y="7" font-size="20" font-weight="bold" fill="#0c2233">1</text>
+  </g>
+  <g transform="translate(145 330)">
+    <circle r="22" fill="#f6fcff"/>
+    <text y="7" font-size="20" font-weight="bold" fill="#0c2233">2</text>
+  </g>
+  <g transform="translate(365 220)">
+    <circle r="22" fill="#f6fcff"/>
+    <text y="7" font-size="20" font-weight="bold" fill="#0c2233">3</text>
+  </g>
+  <g transform="translate(655 220)">
+    <circle r="22" fill="#f6fcff"/>
+    <text y="7" font-size="20" font-weight="bold" fill="#0c2233">4</text>
+  </g>
+  <g transform="translate(875 110)">
+    <circle r="22" fill="#f6fcff"/>
+    <text y="7" font-size="20" font-weight="bold" fill="#0c2233">5</text>
+  </g>
+  <g transform="translate(875 330)">
+    <circle r="22" fill="#f6fcff"/>
+    <text y="7" font-size="20" font-weight="bold" fill="#0c2233">6</text>
+  </g>
+</svg>

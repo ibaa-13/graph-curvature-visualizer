@@ -1,190 +1,103 @@
 # Discrete Curvature Graph Explorer
 
-An interactive web application for creating, editing, importing, exporting, and analysing graphs with discrete curvature methods.
+Draw a graph, change a single edge and see how the geometry of its neighbourhood changes. Compare **Ollivier–Ricci curvature on edges** with **Bakry–Émery curvature on vertices** in the same interactive editor.
 
-Ollivier-Ricci curvature is implemented now. The project is structured so additional edge-based, vertex-based, or graph-level curvature methods can be added without rewriting the editor.
+[Quick start](#quick-start) · [First experiment](#first-experiment) · [Controls](#controls) · [Mathematics](#mathematics) · [API](#api)
 
-## Install and run
+![Ollivier–Ricci curvature of two triangles. The bridge has curvature −0.333 and the triangle edges have positive curvature.](docs/edges.svg)
 
-You only need Python and `pip`:
+Two triangles share a single bridge. At half idleness, the outer edges have curvature **3/4**, while the bridge has curvature **−1/3**. Switch to Bakry–Émery and the two endpoints of the bridge stand out.
+
+![Bakry–Émery curvature on the same graph. The bridge endpoints have curvature −0.732 and the four outer vertices have curvature 2.219.](docs/vertices.svg)
+
+*Both diagrams show the Barbell preset. Values are rounded to three decimals. Colours indicate sign. The editor also scales colour intensity by the largest absolute value in each calculation.*
+
+## Quick start
+
+Use Python 3.10 or newer. The browser loads Cytoscape.js from jsDelivr, so the first page load needs internet access.
 
 ```bash
-pip install -r requirements.txt
-python main.py
-```
-
-Open `http://127.0.0.1:5000`.
-
-A virtual environment is optional but recommended:
-
-```bash
+git clone https://github.com/ibaa-13/olliver-ricci.git
+cd olliver-ricci
 python -m venv .venv
 ```
 
-On Windows:
+Activate the environment with `.venv\Scripts\Activate.ps1` in PowerShell or `source .venv/bin/activate` on macOS and Linux. Then run
 
 ```bash
-.venv\Scripts\activate
+python -m pip install -r requirements.txt
+python main.py
 ```
 
-On macOS/Linux:
+Open [localhost:5000](http://127.0.0.1:5000). Set the `PORT` environment variable to change the port.
 
-```bash
-source .venv/bin/activate
-```
+## First experiment
 
-Then install and run normally.
+1. Select **Barbell** under **Known graphs**. Loading a preset replaces the current graph.
+2. Keep **Ollivier-Ricci** and set idleness to **0.5**. Click **Calculate** or press **R**.
+3. Click the method title, choose **Bakry–Émery** and calculate again. Compare vertices 3 and 4 with the outer vertices.
+4. Double-click the bridge, press **Delete** and recalculate. Both components are now triangles. Every vertex has curvature **2.5**.
 
-## Curvature selector
+Try these checks with the other presets. Each entry applies to every edge or vertex in its graph.
 
-Click the curvature name at the top of the application to open the curvature selector.
+| Preset | Ollivier–Ricci (α = 0.5) | Bakry–Émery |
+|---|---:|---:|
+| Cycle C₆ | 0 | 0 |
+| Complete K₄ | 2/3 | 3 |
 
-Currently available:
+## Controls
 
-- **Ollivier-Ricci Curvature** — edge based.
+| Action | Gesture |
+|---|---|
+| Add a vertex | Click empty space |
+| Connect vertices | Drag from one unselected vertex to another |
+| Select a vertex or edge | Double-click it |
+| Select multiple elements | Drag a box on the canvas. Hold Ctrl or Shift to extend the selection |
+| Move a vertex | Select it, then drag |
+| Clear or remove the selection | Esc to clear, Delete or Backspace to remove |
+| Recalculate | **R** outside a text field, or **Calculate** |
+| Recenter the drawing | **Fit graph** |
+| Save or restore a graph | Expand **Graph JSON**. Copy the text to save it, or paste and click **Import JSON** |
 
-Placeholders are included for future methods such as Forman-Ricci and vertex curvature. They remain disabled until an implementation is registered.
+The editor supports simple, undirected, unweighted graphs with up to **200 vertices and 1,000 edges**. Moving a vertex only changes its position. After editing the topology, calculate again. JSON exports include positions, method settings and any computed values.
 
-Method-specific parameters are generated automatically from the Python registry. For example, Ollivier-Ricci declares the `alpha` parameter in `curvatures/registry.py`; it is not hardcoded in the HTML.
+## Mathematics
 
-## Adding another curvature
+### Ollivier–Ricci
 
-Curvature code lives in:
+A lazy random walk leaves mass $\alpha$ at each vertex $x$ and distributes the remaining mass uniformly among its neighbours. For an edge $xy$,
 
-```text
-curvatures/
-├── __init__.py
-├── registry.py
-├── ollivier.py
-└── new_curvature_template.py
-```
+$$
+\kappa_\alpha(x,y) = 1 - \frac{W_1(m_x^\alpha,m_y^\alpha)}{d(x,y)}.
+$$
 
-To add a new method:
+The [transport solver](curvatures/ollivier.py) uses shortest-path distances as costs and SciPy HiGHS to find the minimum transport cost. Here $d(x,y)=1$. On the barbell graph, moving mass across the bridge costs more than one unit because each endpoint has neighbours in a different triangle.
 
-1. Copy `curvatures/new_curvature_template.py` and rename it.
-2. Implement its `compute(...)` function.
-3. Import the function in `curvatures/registry.py`.
-4. Add or enable its registry entry.
-5. Set its `target` to `edges`, `nodes`, or `graph`.
-6. Declare any parameters in the registry entry.
+### Bakry–Émery
 
-The frontend reads the registry through `GET /api/curvatures`, so registered methods automatically appear in the selector.
+The [vertex solver](curvatures/bakry_emery.py) uses the unnormalised Laplacian $\Delta f(x)=\sum_{y\sim x}(f(y)-f(x))$. It finds the largest $K$ satisfying $\Gamma_2(f)(x)\ge K\Gamma(f)(x)$ for every function $f$. Eliminating the second neighbourhood by a Schur complement reduces the calculation to a smallest-eigenvalue problem. Isolated vertices have no finite optimal bound and are omitted from the values and colour scale.
 
-### Edge-based return format
+## API
 
-An edge method returns:
-
-```python
-{
-    (u, v): value,
-    ...
-}
-```
-
-The frontend colours edges and displays the numerical values.
-
-### Node-based return format
-
-A node method returns:
-
-```python
-{
-    node_id: value,
-    ...
-}
-```
-
-The frontend colours vertices instead of edges.
-
-### Graph-level return format
-
-A graph-level method can return one number:
-
-```python
-0.42
-```
-
-or multiple named values:
-
-```python
-{
-    "mean": 0.42,
-    "minimum": -0.1,
-}
-```
-
-Graph-level results do not colour individual nodes or edges.
-
-## Backend API
-
-`POST /api/curvature` receives a generic request:
+`GET /api/curvatures` lists methods, parameters and availability. Send a graph to `POST /api/curvature` using the following JSON body.
 
 ```json
 {
   "curvature": "ollivier",
-  "parameters": {
-    "alpha": 0.5
-  },
-  "nodes": [
-    {"id": "v1"},
-    {"id": "v2"}
-  ],
-  "edges": [
-    {"id": "e1", "source": "v1", "target": "v2"}
-  ]
+  "parameters": {"alpha": 0.5},
+  "nodes": [{"id": "a"}, {"id": "b"}],
+  "edges": [{"id": "ab", "source": "a", "target": "b"}]
 }
 ```
 
-It returns a generic result:
+The returned `values` array contains `{"id": "ab", "value": 1.0}`. For vertex results, use `"curvature": "bakry-emery"` and empty parameters. The editor's saved JSON nests method settings under `curvature`, while the API accepts a method ID and separate parameters.
 
-```json
-{
-  "curvature": {
-    "id": "ollivier",
-    "name": "Ollivier-Ricci Curvature",
-    "target": "edges"
-  },
-  "parameters": {
-    "alpha": 0.5
-  },
-  "values": [
-    {"id": "e1", "value": 1.0}
-  ],
-  "stats": {
-    "min": 1.0,
-    "max": 1.0,
-    "max_abs": 1.0
-  }
-}
+## Development
+
+Run the numerical and API tests from the repository root.
+
+```bash
+python -m unittest discover -s tests -v
 ```
 
-The frontend uses `target` to decide whether to colour edges, vertices, or neither.
-
-## Gestures
-
-- Click empty space: create a vertex.
-- Drag an unselected vertex onto another vertex: create an edge.
-- Double-click a vertex or edge: select it.
-- Drag a selected vertex: move it.
-- Drag from empty space: box-select multiple elements.
-- Ctrl/Shift + box selection: add elements to the selection.
-- Delete or Backspace: delete the selection.
-- Esc: clear the selection.
-- R: calculate the currently selected curvature.
-
-## Known graph presets
-
-The left panel includes paths, cycles, complete graphs, stars, wheels, complete bipartite graphs, the cube graph, Petersen graph, octahedral graph, and triangular prism graph.
-
-## JSON import and export
-
-The JSON panel always represents the current graph and selected curvature configuration. Copy it to export. Paste JSON and press `Ctrl+Enter` (`Cmd+Enter` on macOS) to import.
-
-The current format is version 2 and stores:
-
-- selected curvature type,
-- curvature-specific parameters,
-- vertex positions,
-- computed values on edges or vertices when applicable.
-
-Older version-1 Ollivier-Ricci JSON files with a top-level `alpha` value are still accepted.
+To add a method, copy [the template](curvatures/new_curvature_template.py), implement `compute` and register it in [the catalogue](curvatures/registry.py). Choose `edges`, `nodes` or `graph` as the result target. The [editor](static/app.js) builds its method menu and numeric controls from that catalogue.

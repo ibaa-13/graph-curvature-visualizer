@@ -181,7 +181,7 @@
 
       if ((spec.type || 'number') === 'number') {
         const value = Number(raw);
-        if (!Number.isFinite(value)) {
+        if (!['number', 'string'].includes(typeof raw) || !String(raw).trim() || !Number.isFinite(value)) {
           throw new Error(`${spec.label || spec.id} must be a number.`);
         }
         if (spec.min !== undefined && value < Number(spec.min)) {
@@ -208,7 +208,7 @@
     (method.parameters || []).forEach((spec) => {
       const input = curvatureParametersEl.querySelector(`[data-parameter-id="${CSS.escape(spec.id)}"]`);
       if (!input) return;
-      values[spec.id] = spec.type === 'number' ? Number(input.value) : input.value;
+      values[spec.id] = spec.type === 'number' ? input.valueAsNumber : input.value;
     });
 
     return validateParameters(method, values);
@@ -271,13 +271,14 @@
         label.appendChild(help);
       }
 
-      input.addEventListener('change', () => {
+      input.addEventListener('input', () => {
         try {
           const parameters = readParameterControls();
           parameterState.set(method.id, parameters);
           invalidateCurvature(`${method.short_name || method.name} parameters changed. Press R to recalculate.`);
           syncJsonFromGraph();
         } catch (error) {
+          invalidateCurvature();
           setStatus(error.message, 'error');
         }
       });
@@ -443,12 +444,12 @@
 
     cy.nodes().forEach((node) => {
       const match = /^v(\d+)$/.exec(node.id());
-      if (match) maxNode = Math.max(maxNode, Number(match[1]));
+      if (match && Number.isSafeInteger(Number(match[1]) + 1000)) maxNode = Math.max(maxNode, Number(match[1]));
     });
 
     cy.edges().forEach((edge) => {
       const match = /^e(\d+)$/.exec(edge.id());
-      if (match) maxEdge = Math.max(maxEdge, Number(match[1]));
+      if (match && Number.isSafeInteger(Number(match[1]) + 1000)) maxEdge = Math.max(maxEdge, Number(match[1]));
     });
 
     nodeCounter = maxNode;
@@ -562,6 +563,7 @@
   }
 
   function addNodeAtRendered(renderedPosition) {
+    if (cy.nodes().length >= 200) return setStatus('Maximum of 200 vertices reached.', 'error');
     const id = nextNodeId();
     cy.add({
       group: 'nodes',
@@ -576,6 +578,10 @@
   }
 
   function addEdge(sourceId, targetId) {
+    if (cy.edges().length >= 1000) {
+      setStatus('Maximum of 1000 edges reached.', 'error');
+      return false;
+    }
     if (sourceId === targetId) return false;
     if (edgeExists(sourceId, targetId)) {
       setStatus('Those vertices are already connected.', 'error');
@@ -624,7 +630,11 @@
     graphCurvatureValues = [];
   }
 
+  // In-flight requests belong to one graph and one parameter selection.
+  let revision = 0;
+
   function invalidateCurvature(message = 'The graph changed. Press R to recalculate.') {
+    revision += 1;
     clearCurvatureData();
     resetCurvatureStyles();
     minEl.textContent = '—';
@@ -635,9 +645,9 @@
   function curvatureColor(value, maxAbs) {
     const safeMax = Math.max(Math.abs(maxAbs), 1e-12);
     const t = Math.max(-1, Math.min(1, value / safeMax));
-    const red = [220, 38, 38];
-    const center = [241, 245, 249];
-    const blue = [37, 99, 235];
+    const red = [209, 69, 45];
+    const center = [155, 169, 183];
+    const blue = [0, 114, 144];
     const start = t < 0 ? red : center;
     const end = t < 0 ? center : blue;
     const ratio = t < 0 ? t + 1 : t;
@@ -802,7 +812,7 @@
       })),
     };
 
-    const requestedMethod = method.id;
+    const requestRevision = ++revision;
     setStatus(`Computing ${method.name}…`);
 
     try {
@@ -817,16 +827,13 @@
         throw new Error(data.detail || data.error || 'Unknown error');
       }
 
-      if (selectedCurvature !== requestedMethod) {
-        setStatus('The curvature type changed while the calculation was running; result ignored.');
-        return;
-      }
+      if (revision !== requestRevision) return;
 
       renderCurvatureResult(data);
       syncJsonFromGraph();
       setStatus(`${method.name} updated.`, 'success');
     } catch (error) {
-      setStatus(`Error: ${error.message}`, 'error');
+      if (revision === requestRevision) setStatus(`Error: ${error.message}`, 'error');
     }
   }
 
@@ -910,12 +917,13 @@
     for (const node of data.nodes) {
       if (!node || typeof node !== 'object') throw new Error('Every node must be an object.');
       const id = String(node.id ?? '').trim();
+      if (id !== String(node.id)) throw new Error('Remove whitespace around vertex ids.');
       if (!id) throw new Error('Every node needs an id.');
       if (nodeIds.has(id)) throw new Error(`Duplicate node: ${id}`);
       nodeIds.add(id);
     }
 
-    const edgeIds = new Set();
+    const edgeIds = new Set(nodeIds);
     const pairs = new Set();
     for (const edge of data.edges) {
       if (!edge || typeof edge !== 'object') throw new Error('Every edge must be an object.');
@@ -923,6 +931,9 @@
       const source = String(edge.source ?? '').trim();
       const target = String(edge.target ?? '').trim();
       if (!id) throw new Error('Every edge needs an id.');
+      if (id !== String(edge.id) || source !== String(edge.source) || target !== String(edge.target)) {
+        throw new Error('Remove whitespace around edge and endpoint ids.');
+      }
       if (edgeIds.has(id)) throw new Error(`Duplicate edge: ${id}`);
       edgeIds.add(id);
       if (!nodeIds.has(source) || !nodeIds.has(target)) {
@@ -965,6 +976,7 @@
 
     const method = getMethod(methodId) || selectedMethod();
 
+    revision += 1;
     gesture = null;
     endEdgePreview();
     endSelectionBox();
@@ -1197,7 +1209,14 @@
     return graphFromPairs(6, pairs, positions);
   }
 
+  function barbellGraph() {
+    const positions = [[100, 180], [100, 480], [320, 330], [540, 330], [760, 180], [760, 480]];
+    return graphFromPairs(6, [[1, 2], [1, 3], [2, 3], [3, 4], [4, 5], [4, 6], [5, 6]],
+      positions.map(([x, y]) => ({ x, y })));
+  }
+
   const PRESETS = [
+    { id: 'barbell', name: 'Barbell', detail: '6 vertices · 7 edges', build: barbellGraph },
     { id: 'path5', name: 'Path P₅', detail: '5 vertices · 4 edges', build: () => pathGraph(5) },
     { id: 'cycle6', name: 'Cycle C₆', detail: '6 vertices · 6 edges', build: () => cycleGraph(6) },
     { id: 'complete4', name: 'Complete K₄', detail: '4 vertices · 6 edges', build: () => completeGraph(4) },
@@ -1474,12 +1493,17 @@
       return;
     }
 
-    if (event.key.toLowerCase() === 'r') {
+    if (!event.ctrlKey && !event.metaKey && !event.altKey && event.key.toLowerCase() === 'r') {
       event.preventDefault();
       computeCurvature();
     }
   });
 
+  document.getElementById('compute').addEventListener('click', computeCurvature);
+  document.getElementById('fit').addEventListener('click', () => {
+    if (cy.elements().length) cy.fit(undefined, 60);
+  });
+  document.getElementById('import').addEventListener('click', importJson);
   cy.on('add remove', updateCounts);
 
   async function initialize() {

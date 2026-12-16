@@ -26,7 +26,23 @@ kbd {
 .eyebrow { margin: 0 0 4px; color: #64748b; font-size: 12px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
 h1 { margin: 0; font-size: clamp(24px, 3vw, 38px); letter-spacing: -.04em; }
 h2 { margin: 0 0 12px; font-size: 14px; }
-.shortcut-hint { display: flex; align-items: center; gap: 8px; color: #64748b; font-size: 13px; }
+.actions { display: flex; gap: 10px; }
+.actions button, #import {
+  border-radius: 10px;
+  border: 1px solid #cbd5e1;
+  background: white;
+  color: #153447;
+  cursor: pointer;
+  padding: 10px 16px;
+  font-size: 14px;
+  font-weight: 650;
+}
+#compute { background: #006780; color: white; border-color: #006780; }
+#compute kbd { margin-left: 8px; }
+.actions button:hover, #import:hover { filter: brightness(.92); }
+summary { cursor: pointer; font-size: 14px; font-weight: 650; }
+details[open] summary { margin-bottom: 12px; }
+.preset-card[data-preset="barbell"] { background: #e6f6f6; border-color: #86cbcf; }
 
 .workspace { display: grid; grid-template-columns: 350px minmax(0, 1fr); gap: 14px; }
 .panel, .graph-wrap { background: white; border: 1px solid #e2e8f0; border-radius: 16px; }
@@ -62,7 +78,7 @@ h2 { margin: 0 0 12px; font-size: 14px; }
 .alpha-control input { width: 100%; min-height: 40px; border: 1px solid #cbd5e1; border-radius: 10px; padding: 7px 9px; background: white; color: #0f172a; }
 .alpha-control input:focus, textarea:focus { outline: 3px solid #bfdbfe; border-color: #2563eb; }
 .legend-block { margin-top: 24px; }
-.gradient { height: 12px; border-radius: 999px; background: linear-gradient(90deg, #dc2626 0%, #f1f5f9 50%, #2563eb 100%); border: 1px solid #e2e8f0; }
+.gradient { height: 12px; border-radius: 999px; background: linear-gradient(90deg, #d1452d 0%, #9ba9b7 50%, #007290 100%); border: 1px solid #e2e8f0; }
 .legend-labels { display: flex; justify-content: space-between; margin-top: 6px; color: #64748b; font-size: 11px; }
 .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 20px; }
 .stats div { padding: 10px; border-radius: 10px; background: #f8fafc; }
@@ -92,10 +108,14 @@ h2 { margin: 0 0 12px; font-size: 14px; }
 .json-status[data-kind="error"] { color: #b91c1c; }
 .json-status[data-kind="success"] { color: #166534; }
 
-.graph-wrap { position: relative; min-height: 720px; overflow: hidden; }
+.graph-wrap { position: relative; min-height: 480px; overflow: hidden; }
+@media (min-width: 901px) {
+  .graph-wrap { position: sticky; top: 16px; align-self: start; height: calc(100vh - 130px); }
+  .panel { max-height: calc(100vh - 130px); min-height: 480px; overflow-y: auto; }
+}
 #cy {
   width: 100%;
-  height: 720px;
+  height: 100%;
   background-image: radial-gradient(#cbd5e1 1px, transparent 1px);
   background-size: 24px 24px;
   touch-action: none;
@@ -130,7 +150,8 @@ h2 { margin: 0 0 12px; font-size: 14px; }
   .app-shell { padding: 14px; }
   .topbar { align-items: flex-start; flex-direction: column; }
   .workspace { grid-template-columns: 1fr; }
-  .graph-wrap, #cy { min-height: 560px; height: 560px; }
+  .graph-wrap { grid-row: 1; }
+  .graph-wrap, #cy { min-height: 320px; height: 52vh; }
   #graph-json { min-height: 160px; }
   .preset-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
@@ -225,7 +246,7 @@ h2 { margin: 0 0 12px; font-size: 14px; }
 }
 
 /* Method-specific settings ----------------------------------------------- */
-.curvature-settings { margin-top: 22px; padding-top: 20px; border-top: 1px solid #e2e8f0; }
+.gestures { margin-top: 20px; }
 .curvature-description { margin: 0 0 12px; color: #64748b; font-size: 11px; line-height: 1.45; }
 .curvature-parameters { display: grid; gap: 10px; }
 .parameter-control { display: grid; gap: 6px; color: #334155; font-size: 12px; font-weight: 800; }

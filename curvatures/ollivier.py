@@ -3,6 +3,7 @@ from __future__ import annotations
 import networkx as nx
 import numpy as np
 from scipy.optimize import linprog
+from scipy.sparse import coo_matrix
 
 
 def _wasserstein_distance(
@@ -15,30 +16,19 @@ def _wasserstein_distance(
     m = len(nu)
     objective = cost_matrix.flatten()
 
-    a_eq: list[np.ndarray] = []
-    b_eq: list[float] = []
-
-    # Every source probability must be fully transported.
-    for i in range(n):
-        row = np.zeros(n * m)
-        for j in range(m):
-            row[i * m + j] = 1.0
-        a_eq.append(row)
-        b_eq.append(float(mu[i]))
-
-    # Every target probability must receive the required mass.
-    for j in range(m):
-        row = np.zeros(n * m)
-        for i in range(n):
-            row[i * m + j] = 1.0
-        a_eq.append(row)
-        b_eq.append(float(nu[j]))
+    # Each transport variable contributes to exactly two marginals.
+    columns = np.arange(n * m)
+    rows = np.concatenate((columns // m, n + columns % m))
+    constraints = coo_matrix(
+        (np.ones(rows.size), (rows, np.tile(columns, 2))),
+        shape=(n + m, n * m),
+    ).tocsr()
 
     result = linprog(
         objective,
-        A_eq=np.asarray(a_eq),
-        b_eq=np.asarray(b_eq),
-        bounds=[(0, None)] * (n * m),
+        A_eq=constraints,
+        b_eq=np.concatenate((mu, nu)),
+        bounds=(0, None),
         method="highs",
     )
 

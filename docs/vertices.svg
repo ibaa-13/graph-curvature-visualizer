@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1020" height="410" viewBox="0 0 1020 410" font-family="Arial, sans-serif" text-anchor="middle">
+  <title>Bakry–Émery curvature on the barbell graph</title>
+  <rect width="1020" height="410" rx="20" fill="#f0f6f7"/>
+  <text x="40" y="48" text-anchor="start" font-size="27" font-weight="bold" fill="#102f43">Bakry–Émery</text>
+  <text x="980" y="46" text-anchor="end" font-size="17" letter-spacing="2" fill="#102f43">VERTICES   /   CD(K, ∞)</text>
+  <path d="M145 110 L145 330" stroke="#9fb9c2" stroke-width="5"/>
+  <path d="M145 110 L365 220" stroke="#9fb9c2" stroke-width="5"/>
+  <path d="M145 330 L365 220" stroke="#9fb9c2" stroke-width="5"/>
+  <path d="M365 220 L655 220" stroke="#9fb9c2" stroke-width="5"/>
+  <path d="M655 220 L875 110" stroke="#9fb9c2" stroke-width="5"/>
+  <path d="M655 220 L875 330" stroke="#9fb9c2" stroke-width="5"/>
+  <path d="M875 110 L875 330" stroke="#9fb9c2" stroke-width="5"/>
+  <g transform="translate(145 110)">
+    <circle r="22" fill="#007290"/>
+    <text y="7" font-size="20" font-weight="bold" fill="#fff">1</text>
+    <text y="-34" fill="#007290" font-size="22" font-weight="bold">+2.219</text>
+  </g>
+  <g transform="translate(145 330)">
+    <circle r="22" fill="#007290"/>
+    <text y="7" font-size="20" font-weight="bold" fill="#fff">2</text>
+    <text y="49" fill="#007290" font-size="22" font-weight="bold">+2.219</text>
+  </g>
+  <g transform="translate(365 220)">
+    <circle r="22" fill="#c34426"/>
+    <text y="7" font-size="20" font-weight="bold" fill="#fff">3</text>
+    <text y="-42" fill="#c34426" font-size="22" font-weight="bold">−0.732</text>
+  </g>
+  <g transform="translate(655 220)">
+    <circle r="22" fill="#c34426"/>
+    <text y="7" font-size="20" font-weight="bold" fill="#fff">4</text>
+    <text y="-42" fill="#c34426" font-size="22" font-weight="bold">−0.732</text>
+  </g>
+  <g transform="translate(875 110)">
+    <circle r="22" fill="#007290"/>
+    <text y="7" font-size="20" font-weight="bold" fill="#fff">5</text>
+    <text y="-34" fill="#007290" font-size="22" font-weight="bold">+2.219</text>
+  </g>
+  <g transform="translate(875 330)">
+    <circle r="22" fill="#007290"/>
+    <text y="7" font-size="20" font-weight="bold" fill="#fff">6</text>
+    <text y="49" fill="#007290" font-size="22" font-weight="bold">+2.219</text>
+  </g>
+</svg>

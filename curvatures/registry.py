@@ -67,16 +67,13 @@ CURVATURE_METHODS: dict[str, dict[str, Any]] = {
     },
 
     # -----------------------------------------------------------------------
-    # Future methods shown in the selector as disabled placeholders.
-    # Implement the corresponding module, import its compute function above,
-    # set available=True, and assign it to "compute".
     # -----------------------------------------------------------------------
     "bakry-emery": {
         "id": "bakry-emery",
         "name": "Bakry-Émery Curvature",
         "short_name": "Bakry-Émery",
         "target": "nodes",
-        "description": "Bakry-Émery curvature on graph vertices.",
+        "description": "Unnormalised Laplacian. Isolated vertices are excluded.",
         "available": True,
         "parameters": [],
         "compute": compute_bakry_emery,

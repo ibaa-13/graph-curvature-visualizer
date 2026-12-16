@@ -29,36 +29,14 @@
         </div>
       </div>
 
-      <div class="shortcut-hint" aria-label="Recalculate shortcut">
-        <kbd>R</kbd><span>recalculate selected curvature</span>
+      <div class="actions">
+        <button type="button" id="fit">Fit graph</button>
+        <button type="button" id="compute">Calculate <kbd>R</kbd></button>
       </div>
     </header>
 
     <section class="workspace">
       <aside class="panel">
-        <section>
-          <h2>Gestures</h2>
-          <ul class="instructions">
-            <li><strong>Click empty space:</strong> create a vertex.</li>
-            <li><strong>Drag vertex → vertex:</strong> create an edge.</li>
-            <li><strong>Double-click:</strong> select a vertex or edge.</li>
-            <li><strong>Selected vertex + drag:</strong> move it.</li>
-            <li><strong>Drag on empty space:</strong> box-select elements.</li>
-            <li><strong>Ctrl/Shift + box:</strong> add to the selection.</li>
-            <li><strong>Delete / Backspace:</strong> delete the selection.</li>
-            <li><strong>Esc:</strong> clear the selection.</li>
-            <li><strong>R:</strong> compute the selected curvature.</li>
-          </ul>
-        </section>
-
-        <section class="preset-block" aria-labelledby="preset-heading">
-          <div class="section-heading">
-            <h2 id="preset-heading">Known graphs</h2>
-            <span>Load with one click</span>
-          </div>
-          <div id="preset-list" class="preset-list" aria-label="Preset graph collection"></div>
-        </section>
-
         <section class="curvature-settings" aria-labelledby="curvature-settings-heading">
           <div class="section-heading">
             <h2 id="curvature-settings-heading">Curvature settings</h2>
@@ -85,14 +63,38 @@
 
         <p id="status" class="status" aria-live="polite">Ready.</p>
 
-        <div class="json-block">
+        <section class="preset-block" aria-labelledby="preset-heading">
+          <div class="section-heading">
+            <h2 id="preset-heading">Known graphs</h2>
+            <span>Load with one click</span>
+          </div>
+          <div id="preset-list" class="preset-list" aria-label="Preset graph collection"></div>
+        </section>
+
+        <details class="gestures">
+          <summary>Editing shortcuts</summary>
+          <ul class="instructions">
+            <li><strong>Click empty space:</strong> create a vertex.</li>
+            <li><strong>Drag vertex → vertex:</strong> create an edge.</li>
+            <li><strong>Double-click:</strong> select a vertex or edge.</li>
+            <li><strong>Selected vertex + drag:</strong> move it.</li>
+            <li><strong>Drag on empty space:</strong> box-select elements.</li>
+            <li><strong>Ctrl/Shift + box:</strong> add to the selection.</li>
+            <li><strong>Delete / Backspace:</strong> delete the selection.</li>
+            <li><strong>Esc:</strong> clear the selection.</li>
+            <li><strong>R:</strong> compute the selected curvature.</li>
+          </ul>
+        </details>
+
+        <details class="json-block">
+          <summary>Graph JSON</summary>
           <div class="json-heading">
-            <h2>Graph JSON</h2>
+            <button type="button" id="import">Import JSON</button>
             <span>Export by copying · import by pasting + <kbd>Ctrl</kbd>+<kbd>Enter</kbd></span>
           </div>
           <textarea id="graph-json" spellcheck="false" aria-label="Graph JSON"></textarea>
           <p id="json-status" class="json-status" aria-live="polite">No pending changes.</p>
-        </div>
+        </details>
       </aside>
 
       <div class="graph-wrap">
