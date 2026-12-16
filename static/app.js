@@ -79,6 +79,14 @@
   let graphCurvatureValues = [];
   const parameterState = new Map();
 
+  if (typeof cytoscape !== 'function') {
+    document.querySelector('#empty-hint strong').textContent = 'Graph editor unavailable';
+    document.querySelector('#empty-hint span').textContent = 'Check access to cdn.jsdelivr.net and reload.';
+    document.getElementById('compute').disabled = true;
+    setStatus('Could not load Cytoscape.js.', 'error');
+    return;
+  }
+
   const cy = cytoscape({
     container: cyContainer,
     elements: [],
@@ -146,7 +154,11 @@
   }
 
   function updateCounts() {
-    nodeCountEl.textContent = String(cy.nodes().length);
+    const count = cy.nodes().length;
+    document.getElementById('empty-hint').hidden = count > 0;
+    document.getElementById('export').disabled = !count;
+    document.getElementById('fit').disabled = !count;
+    nodeCountEl.textContent = String(count);
     edgeCountEl.textContent = String(cy.edges().length);
   }
 
@@ -994,7 +1006,7 @@
       (node) => Number.isFinite(Number(node.position?.x)) && Number.isFinite(Number(node.position?.y))
     );
 
-    data.nodes.forEach((node, index) => {
+    const elements = data.nodes.map((node, index) => {
       const position = hasAllPositions
         ? { x: Number(node.position.x), y: Number(node.position.y) }
         : { x: 180 + (index % 5) * 120, y: 150 + Math.floor(index / 5) * 110 };
@@ -1008,12 +1020,12 @@
         elementData.curvature = Number(node.curvature);
       }
 
-      cy.add({
+      return {
         group: 'nodes',
         data: elementData,
         position,
         grabbable: false,
-      });
+      };
     });
 
     data.edges.forEach((edge) => {
@@ -1027,11 +1039,13 @@
         elementData.curvature = Number(edge.curvature);
       }
 
-      cy.add({
+      elements.push({
         group: 'edges',
         data: elementData,
       });
     });
+
+    cy.add(elements);
 
     if (method.target === 'graph' && Array.isArray(data.curvature?.values)) {
       graphCurvatureValues = data.curvature.values
@@ -1247,13 +1261,37 @@
     });
   }
 
+  // Use the preset coordinates so thumbnails stay in sync with the drawings.
+  function thumbnail({ nodes, edges }) {
+    const xs = nodes.map(n => n.position.x);
+    const ys = nodes.map(n => n.position.y);
+    const x = Math.min(...xs);
+    const y = Math.min(...ys);
+    const w = Math.max(...xs) - x;
+    const h = Math.max(...ys) - y;
+    const scale = 30 / Math.max(w, h, 1);
+    const points = new Map(nodes.map(({ id, position }) => [id, {
+      x: 18 + (position.x - x - w / 2) * scale,
+      y: 18 + (position.y - y - h / 2) * scale,
+    }]));
+    const lines = edges.map(({ source, target }) => {
+      const a = points.get(source);
+      const b = points.get(target);
+      return `M${a.x} ${a.y}L${b.x} ${b.y}`;
+    });
+    const dots = Array.from(points.values(), p => `<circle cx="${p.x}" cy="${p.y}" r="2.1"/>`);
+    return `<svg viewBox="0 0 36 36" aria-hidden="true" fill="currentColor">
+      <path d="${lines.join('')}" stroke="currentColor" opacity=".65" fill="none"/>
+      ${dots.join('')}</svg>`;
+  }
+
   function renderPresetCollection() {
     PRESETS.forEach((preset) => {
       const button = document.createElement('button');
       button.type = 'button';
       button.className = 'preset-card';
       button.dataset.preset = preset.id;
-      button.innerHTML = `<strong>${preset.name}</strong><span>${preset.detail}</span>`;
+      button.innerHTML = `${thumbnail(preset.build())}<strong>${preset.name}</strong><span>${preset.detail}</span>`;
       button.addEventListener('click', () => loadPreset(preset));
       presetListEl.appendChild(button);
     });
@@ -1500,11 +1538,18 @@
   });
 
   document.getElementById('compute').addEventListener('click', computeCurvature);
+  document.getElementById('export').addEventListener('click', () => {
+    if (!cy.nodes().length) return;
+    const link = document.createElement('a');
+    link.download = `graph-${selectedCurvature}.png`;
+    // Bound the bitmap even for imported layouts with very distant vertices.
+    link.href = cy.png({ full: true, bg: '#fff', maxWidth: 2400, maxHeight: 1800 });
+    link.click();
+  });
   document.getElementById('fit').addEventListener('click', () => {
     if (cy.elements().length) cy.fit(undefined, 60);
   });
   document.getElementById('import').addEventListener('click', importJson);
-  cy.on('add remove', updateCounts);
 
   async function initialize() {
     renderPresetCollection();

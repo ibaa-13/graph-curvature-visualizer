@@ -30,7 +30,8 @@
       </div>
 
       <div class="actions">
-        <button type="button" id="fit">Fit graph</button>
+        <button type="button" id="export" disabled>Save PNG</button>
+        <button type="button" id="fit" disabled>Fit graph</button>
         <button type="button" id="compute">Calculate <kbd>R</kbd></button>
       </div>
     </header>
@@ -66,7 +67,7 @@
         <section class="preset-block" aria-labelledby="preset-heading">
           <div class="section-heading">
             <h2 id="preset-heading">Known graphs</h2>
-            <span>Load with one click</span>
+            <span>Replaces current graph</span>
           </div>
           <div id="preset-list" class="preset-list" aria-label="Preset graph collection"></div>
         </section>
@@ -99,6 +100,15 @@
 
       <div class="graph-wrap">
         <div id="cy" aria-label="Interactive graph visualizer"></div>
+        <div id="empty-hint" aria-hidden="true">
+          <svg width="96" height="58" viewBox="0 0 96 58" fill="currentColor">
+            <path d="M9 45 38 9 57 44 9 45 M57 44 87 16" stroke="currentColor" stroke-width="2" fill="none"/>
+            <circle cx="9" cy="45" r="6"/><circle cx="38" cy="9" r="6"/>
+            <circle cx="57" cy="44" r="6"/><circle cx="87" cy="16" r="6"/>
+          </svg>
+          <strong>Click to add a vertex</strong>
+          <span>Drag between vertices to connect them</span>
+        </div>
         <div id="selection-box" class="selection-box" hidden></div>
         <svg id="edge-preview" class="edge-preview" aria-hidden="true" hidden>
           <line id="edge-preview-line" x1="0" y1="0" x2="0" y2="0"></line>

@@ -1,20 +1,19 @@
 # Discrete Curvature Graph Explorer
 
-Draw a graph, change a single edge and see how the geometry of its neighbourhood changes. Compare **Ollivier–Ricci curvature on edges** with **Bakry–Émery curvature on vertices** in the same interactive editor.
+Draw a graph and explore how a single connection changes its geometry. The same canvas shows **Ollivier–Ricci curvature on edges** and **Bakry–Émery curvature on vertices**.
 
-[Quick start](#quick-start) · [First experiment](#first-experiment) · [Controls](#controls) · [Mathematics](#mathematics) · [API](#api)
+[Quick start](#quick-start) · [Try the barbell](#try-the-barbell) · [Controls](#controls) · [Mathematics](#mathematics) · [API](#api) · [Development](#development)
 
-![Ollivier–Ricci curvature of two triangles. The bridge has curvature −0.333 and the triangle edges have positive curvature.](docs/edges.svg)
+<p align="center">
+  <img width="49%" src="docs/edges.svg" alt="Ollivier–Ricci at half idleness. Only the bridge has negative curvature, −0.333.">
+  <img width="49%" src="docs/vertices.svg" alt="Bakry–Émery. The bridge endpoints have curvature −0.732, the other vertices +2.219.">
+</p>
 
-Two triangles share a single bridge. At half idleness, the outer edges have curvature **3/4**, while the bridge has curvature **−1/3**. Switch to Bakry–Émery and the two endpoints of the bridge stand out.
-
-![Bakry–Émery curvature on the same graph. The bridge endpoints have curvature −0.732 and the four outer vertices have curvature 2.219.](docs/vertices.svg)
-
-*Both diagrams show the Barbell preset. Values are rounded to three decimals. Colours indicate sign. The editor also scales colour intensity by the largest absolute value in each calculation.*
+**What makes the bridge different?** Each triangle offers several short routes between neighbours. The only route between triangles passes through a single edge. In the left diagram that edge has negative curvature. On the right, the same bottleneck appears at its two endpoints.
 
 ## Quick start
 
-Use Python 3.10 or newer. The browser loads Cytoscape.js from jsDelivr, so the first page load needs internet access.
+You need Python 3.10+ and a browser with access to jsDelivr for Cytoscape.js.
 
 ```bash
 git clone https://github.com/ibaa-13/olliver-ricci.git
@@ -31,14 +30,20 @@ python main.py
 
 Open [localhost:5000](http://127.0.0.1:5000). Set the `PORT` environment variable to change the port.
 
-## First experiment
+## Try the barbell
+
+Start with the six vertices shown above. You can reproduce both diagrams and then test what happens when you remove the bridge.
 
 1. Select **Barbell** under **Known graphs**. Loading a preset replaces the current graph.
 2. Keep **Ollivier-Ricci** and set idleness to **0.5**. Click **Calculate** or press **R**.
 3. Click the method title, choose **Bakry–Émery** and calculate again. Compare vertices 3 and 4 with the outer vertices.
 4. Double-click the bridge, press **Delete** and recalculate. Both components are now triangles. Every vertex has curvature **2.5**.
 
-Try these checks with the other presets. Each entry applies to every edge or vertex in its graph.
+The editor maps negative values to red, zero to grey and positive values to teal. Colour intensity scales with the largest absolute value in each calculation. Use the labels to compare runs.
+
+### Reference values
+
+Each row gives the value for every edge or vertex of the indicated type.
 
 | Preset | Ollivier–Ricci (α = 0.5) | Bakry–Émery |
 |---|---:|---:|
@@ -57,9 +62,12 @@ Try these checks with the other presets. Each entry applies to every edge or ver
 | Clear or remove the selection | Esc to clear, Delete or Backspace to remove |
 | Recalculate | **R** outside a text field, or **Calculate** |
 | Recenter the drawing | **Fit graph** |
+| Export a figure | **Save PNG** downloads the entire graph on a white background, including labels |
 | Save or restore a graph | Expand **Graph JSON**. Copy the text to save it, or paste and click **Import JSON** |
 
-The editor supports simple, undirected, unweighted graphs with up to **200 vertices and 1,000 edges**. Moving a vertex only changes its position. After editing the topology, calculate again. JSON exports include positions, method settings and any computed values.
+**Saving your work.** Use PNG for slides and JSON to resume editing. JSON preserves positions, method settings and computed values. Copy it before loading another preset or refreshing the page.
+
+**Graph limits.** The editor accepts simple, undirected, unweighted graphs with up to **200 vertices and 1,000 edges**. Moving a vertex preserves the calculation. Changing connections or method parameters clears the previous result.
 
 ## Mathematics
 
